@@ -1,0 +1,14 @@
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const app = express();
+app.use(helmet()); app.use(cors()); app.use(express.json({ limit: "20kb" }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 200, standardHeaders: "draft-7", legacyHeaders: false }));
+app.get("/", (req, res) => res.json({ success: true, message: "DInterns Inventory API is running." }));
+app.use("/api/products", require("./routes/productRoutes"));
+app.use("/api/inventory", require("./routes/inventoryRoutes"));
+app.use("/api/orders", require("./routes/orderRoutes"));
+const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+app.use(notFound); app.use(errorHandler);
+module.exports = app;
